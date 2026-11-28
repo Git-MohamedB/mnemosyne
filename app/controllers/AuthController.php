@@ -54,7 +54,9 @@ class AuthController {
             $user = $this->adminModel->verifierIdentifiants($username);
 
             if ($user && password_verify($password, $user['mot_de_passe'])) {
-                // Connexion reussie
+                // Connexion reussie : regeneration de l'ID de session (anti-fixation)
+                session_regenerate_id(true);
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
                 $_SESSION['admin_logged_in'] = true;
                 $_SESSION['admin_id'] = $user['id_utilisateur'];
                 header("Location: admin.php");
