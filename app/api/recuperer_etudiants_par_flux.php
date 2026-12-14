@@ -300,7 +300,9 @@ try {
     echo json_encode(['students' => $students]);
 
 } catch (PDOException $e) {
-    echo json_encode(['error' => $e->getMessage()]);
+    error_log("Erreur API etudiants par flux : " . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['error' => 'Erreur lors de la recuperation des etudiants.']);
 }
 
     
