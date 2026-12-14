@@ -3,7 +3,18 @@
  * AuthController -- Logique metier de l'authentification.
  * Gere la connexion et l'affichage de la page de login.
  */
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
+    $isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
 require_once __DIR__ . '/../models/AdminModel.php';
 
 class AuthController {

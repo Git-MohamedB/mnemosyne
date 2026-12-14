@@ -699,6 +699,8 @@ try {
 
 } catch (Throwable $e) {
     if (ob_get_length()) ob_clean();
-    echo json_encode(['error' => "Erreur PHP: " . $e->getMessage() . " dans " . basename($e->getFile()) . ":" . $e->getLine()]);
+    error_log("Erreur API flux : " . $e->getMessage() . " dans " . basename($e->getFile()) . ":" . $e->getLine());
+    http_response_code(500);
+    echo json_encode(['error' => 'Erreur lors de la recuperation des donnees de flux.']);
 }
 ob_end_flush();
