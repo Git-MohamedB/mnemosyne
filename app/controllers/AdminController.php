@@ -122,7 +122,9 @@ class AdminController {
         if ($code && $label) {
             try {
                 $this->adminModel->ajouterMapping($code, $label);
-                $this->message = "Mapping ajoute : $code -> $label";
+                $safeCode = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
+                $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+                $this->message = "Mapping ajoute : {$safeCode} -&gt; {$safeLabel}";
                 $this->messageType = "success";
             } catch (Exception $e) {
                 error_log("Erreur ajout mapping : " . $e->getMessage());
@@ -188,7 +190,21 @@ class AdminController {
             if (file_exists($zipFile)) {
                 $zip = new ZipArchive;
                 if ($zip->open($zipFile) === TRUE) {
-                    if (!is_dir($targetDir)) mkdir($targetDir, 0777, true);
+                    if (!is_dir($targetDir)) mkdir($targetDir, 0750, true);
+                    for ($i = 0; $i < $zip->numFiles; $i++) {
+                        $entryName = $zip->getNameIndex($i);
+                        if (
+                            $entryName === false ||
+                            strpos($entryName, "\0") !== false ||
+                            preg_match('#(^[/\\\\]|^[A-Za-z]:|(^|[/\\\\])\.\.([/\\\\]|$))#', $entryName)
+                        ) {
+                            $zip->close();
+                            $_SESSION['sync_message'] = "Archive ZIP rejetee (chemin invalide).";
+                            $_SESSION['sync_type'] = "error";
+                            header('Location: admin.php');
+                            exit;
+                        }
+                    }
                     $zip->extractTo($targetDir);
                     $zip->close();
                 } else {
@@ -223,11 +239,13 @@ class AdminController {
             $results = runAllImports($pdo, $folder);
 
             if ($results['success']) {
-                $stepsMsg = implode(" | ", $results['steps']);
+                $safeSteps = array_map(fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'), $results['steps']);
+                $stepsMsg = implode(" | ", $safeSteps);
                 $_SESSION['sync_message'] = "Donnees ScoDoc synchronisees avec succes.<br><small>$stepsMsg</small>";
                 $_SESSION['sync_type'] = "success";
             } else {
-                $errorsMsg = implode("<br>", $results['errors']);
+                $safeErrors = array_map(fn($e) => htmlspecialchars((string)$e, ENT_QUOTES, 'UTF-8'), $results['errors']);
+                $errorsMsg = implode("<br>", $safeErrors);
                 $_SESSION['sync_message'] = "Synchronisation partielle ou echouee.<br>$errorsMsg";
                 $_SESSION['sync_type'] = "error";
             }

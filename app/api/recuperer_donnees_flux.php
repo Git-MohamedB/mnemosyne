@@ -27,8 +27,10 @@ register_shutdown_function(function() {
     if ($error && ($error['type'] === E_ERROR || $error['type'] === E_PARSE || $error['type'] === E_COMPILE_ERROR)) {
         // Effacer toute sortie précédente (ex: JSON cassé)
         if (ob_get_length()) ob_clean(); 
+        error_log("Erreur fatale PHP dans recuperer_donnees_flux : {$error['message']} ligne {$error['line']}");
+        http_response_code(500);
         header('Content-Type: application/json');
-        echo json_encode(['error' => "Erreur fatale PHP: {$error['message']} ligne {$error['line']}"]);
+        echo json_encode(['error' => 'Erreur interne du serveur.']);
         exit;
     }
 });

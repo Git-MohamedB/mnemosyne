@@ -38,12 +38,8 @@ CREATE TABLE `admin` (
   `mot_de_passe` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `admin`
---
-
-INSERT INTO `admin` (`id_utilisateur`, `identifiant`, `mot_de_passe`) VALUES
-(1, 'admin', 'CHANGE_ME_ADMIN_HASH');
+-- Creez votre compte administrateur localement avec un hash genere via
+-- password_hash('votre_mot_de_passe', PASSWORD_ARGON2ID).
 
 -- --------------------------------------------------------
 
